@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}OCR - PlateVision{% endblock %}
+{% block page_title %}OCR Recognition{% endblock %}
+{% block page_subtitle %}Enhance plate regions and extract registration numbers{% endblock %}
+{% block content %}
+<div class="panel">
+  <form method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
+    <div class="col-md-9"><label class="form-label">Vehicle image</label><input class="form-control" type="file" name="image" accept=".jpg,.jpeg,.png,.bmp" required></div>
+    <div class="col-md-3"><button class="btn btn-primary w-100" type="submit">Run OCR</button></div>
+  </form>
+</div>
+{% if result and not result.error %}
+{% for p in result.plates %}
+<div class="panel">
+  <div class="panel-title">Plate {{ p.index }}</div>
+  <div class="row g-3">
+    <div class="col-md-3"><div class="small-muted mb-1">Cropped</div>{% if file_url(p.crop_path) %}<img class="img-preview" src="{{ file_url(p.crop_path) }}">{% endif %}</div>
+    <div class="col-md-3"><div class="small-muted mb-1">Enhanced</div>{% if file_url(p.enhanced_path) %}<img class="img-preview" src="{{ file_url(p.enhanced_path) }}">{% endif %}</div>
+    <div class="col-md-6">
+      <table class="table table-sm">
+        <tr><th>Raw OCR</th><td><code>{{ p.ocr_text or '-' }}</code></td></tr>
+        <tr><th>Normalized</th><td><code>{{ p.validation.normalized or '-' }}</code></td></tr>
+        <tr><th>Validated Plate</th><td><code>{{ p.plate_text or '-' }}</code></td></tr>
+        <tr><th>OCR Confidence</th><td>{{ '%.2f'|format(p.ocr_confidence or 0) }}</td></tr>
+        <tr><th>Format Valid</th><td>{{ 'Yes' if p.validation.valid else 'No' }}</td></tr>
+        <tr><th>Message</th><td>{{ p.validation.message }}</td></tr>
+      </table>
+      {% if p.ocr_error %}<div class="alert alert-warning py-2">OCR error: {{ p.ocr_error }}</div>{% endif %}
+      <div class="small-muted">Manual correction is recommended when confidence is low or format is invalid.</div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="panel"><div class="muted-box">No plate detected for OCR.</div></div>
+{% endfor %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Parking - PlateVision{% endblock %}
+{% block page_title %}Parking Management{% endblock %}
+{% block page_subtitle %}Record vehicle entry/exit and calculate parking fees{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="panel">
+      <div class="panel-title">Entry / Exit</div>
+      <form method="post">
+        <label class="form-label">Registration Number</label>
+        <input class="form-control mb-2" name="registration_number" placeholder="e.g. MH12DE1433" required>
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary w-50" name="action" value="entry" type="submit">Record Entry</button>
+          <button class="btn btn-outline-primary w-50" name="action" value="exit" type="submit">Record Exit</button>
+        </div>
+      </form>
+      <hr>
+      <div class="panel-title">Hourly Rates</div>
+      <ul class="small-muted mb-0">
+        {% for r in rates %}
+        <li>{{ r.vehicle_type }}: ₹{{ '%.2f'|format(r.hourly_rate) }}/hr</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="panel">
+      <div class="panel-title">Active Sessions ({{ active_sessions|length }})</div>
+      <div class="table-responsive">
+        <table class="table table-sm">
+          <thead><tr><th>Plate</th><th>Type</th><th>Entry Time</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for s in active_sessions %}
+            <tr><td><code>{{ s.registration_number }}</code></td><td>{{ s.vehicle_type or '-' }}</td><td>{{ s.entry_time }}</td><td><span class="status-pill status-warn">ACTIVE</span></td></tr>
+            {% else %}<tr><td colspan="4" class="text-muted">No active sessions.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="panel">
+  <div class="panel-title">All Sessions</div>
+  <form class="row g-2 mb-3" method="get"><div class="col-md-9"><input class="form-control" name="q" placeholder="Search registration number" value="{{ request.args.get('q','') }}"></div><div class="col-md-3"><button class="btn btn-outline-primary w-100">Search</button></div></form>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Plate</th><th>Entry</th><th>Exit</th><th>Duration (h)</th><th>Fee</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for s in sessions %}
+        <tr>
+          <td><code>{{ s.registration_number }}</code></td>
+          <td>{{ s.entry_time }}</td>
+          <td>{{ s.exit_time or '-' }}</td>
+          <td>{{ '%.2f'|format(s.parking_duration or 0) if s.parking_duration else '-' }}</td>
+          <td>{{ '₹%.2f'|format(s.parking_fee or 0) if s.parking_fee else '-' }}</td>
+          <td><span class="status-pill {{ 'status-warn' if s.status=='ACTIVE' else 'status-ok' }}">{{ s.status }}</span></td>
+        </tr>
+        {% else %}<tr><td colspan="6" class="text-muted">No parking sessions.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

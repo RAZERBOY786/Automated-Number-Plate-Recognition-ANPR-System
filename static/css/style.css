@@ -1,0 +1,71 @@
+:root {
+  --bg: #f4f8fc;
+  --surface: #ffffff;
+  --surface-2: #eef5fb;
+  --text: #1b2b41;
+  --muted: #6c7a89;
+  --navy: #0b2a4a;
+  --navy-2: #123d68;
+  --sky: #4da3ff;
+  --border: #dbe7f3;
+  --shadow: 0 8px 24px rgba(11, 42, 74, 0.08);
+}
+[data-theme="dark"] {
+  --bg: #0f1722;
+  --surface: #182435;
+  --surface-2: #223247;
+  --text: #e8f1fb;
+  --muted: #9fb3c8;
+  --navy: #0a1c30;
+  --navy-2: #142b45;
+  --sky: #64b5ff;
+  --border: #2d425a;
+  --shadow: 0 8px 24px rgba(0,0,0,0.25);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--text); }
+.app-shell { display: flex; min-height: 100vh; }
+.sidebar { width: 270px; background: linear-gradient(180deg, var(--navy), var(--navy-2)); color: #fff; padding: 1rem; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.brand { display: flex; gap: .75rem; align-items: center; padding: .5rem .25rem 1rem; border-bottom: 1px solid rgba(255,255,255,.12); margin-bottom: 1rem; }
+.brand-icon { width: 42px; height: 42px; border-radius: 12px; background: rgba(77,163,255,.2); display: grid; place-items: center; font-size: 1.3rem; color: #8fd0ff; }
+.brand-title { font-weight: 700; font-size: 1.2rem; line-height: 1; }
+.brand-sub { font-size: .78rem; opacity: .8; }
+.sidebar-nav .nav-link { color: rgba(255,255,255,.85); border-radius: 10px; padding: .65rem .8rem; margin-bottom: .2rem; display: flex; gap: .65rem; align-items: center; }
+.sidebar-nav .nav-link:hover, .sidebar-nav .nav-link.active { background: rgba(255,255,255,.12); color: #fff; }
+.sidebar-nav .nav-link i { width: 20px; text-align: center; }
+.sidebar-footer { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,.12); }
+.main-content { flex: 1; min-width: 0; }
+.topbar { padding: 1.5rem 1.5rem 0; display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
+.page-title { font-size: 1.7rem; margin: 0; font-weight: 700; color: var(--text); }
+.page-subtitle { color: var(--muted); font-size: .95rem; margin-top: .2rem; }
+.content-area { padding: 1.5rem; }
+.stat-card, .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); }
+.stat-card { padding: 1rem 1.1rem; height: 100%; }
+.stat-label { color: var(--muted); font-size: .85rem; }
+.stat-value { font-size: 1.7rem; font-weight: 700; color: var(--navy-2); }
+[data-theme="dark"] .stat-value { color: var(--sky); }
+.stat-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(77,163,255,.14); color: var(--sky); display: grid; place-items: center; font-size: 1.2rem; }
+.panel { padding: 1.25rem; margin-bottom: 1rem; }
+.panel-title { font-size: 1rem; font-weight: 700; margin-bottom: 1rem; }
+.table { color: var(--text); }
+.table thead th { color: var(--muted); font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; border-bottom-color: var(--border); }
+.table td, .table th { border-color: var(--border); vertical-align: middle; }
+.img-preview { max-width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #fff; }
+.muted-box { background: var(--surface-2); border-radius: 12px; padding: 1rem; border: 1px dashed var(--border); color: var(--muted); }
+.status-pill { padding: .35rem .65rem; border-radius: 999px; font-size: .75rem; font-weight: 600; display: inline-block; }
+.status-ok { background: rgba(25,135,84,.12); color: #198754; }
+.status-warn { background: rgba(255,193,7,.16); color: #b88600; }
+.status-bad { background: rgba(220,53,69,.12); color: #dc3545; }
+.form-control, .form-select { background: var(--surface); color: var(--text); border-color: var(--border); }
+.form-control:focus, .form-select:focus { background: var(--surface); color: var(--text); border-color: var(--sky); box-shadow: 0 0 0 .2rem rgba(77,163,255,.15); }
+.btn-primary { background: #1a73c9; border-color: #1a73c9; }
+.btn-primary:hover { background: #155fa6; border-color: #155fa6; }
+.small-muted { color: var(--muted); font-size: .85rem; }
+code { color: #0a58ca; }
+[data-theme="dark"] code { color: #8fd0ff; }
+@media (max-width: 992px) {
+  .app-shell { display: block; }
+  .sidebar { width: 100%; height: auto; position: relative; }
+  .topbar { padding: 1rem 1rem 0; }
+  .content-area { padding: 1rem; }
+}

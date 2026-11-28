@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Video - PlateVision{% endblock %}
+{% block page_title %}Video Recognition{% endblock %}
+{% block page_subtitle %}Sample video frames for plate detection and OCR (MVP frame-sampling mode){% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-title">Upload Video</div>
+  <form method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
+    <div class="col-md-9"><input class="form-control" type="file" name="video" accept=".mp4,.avi,.mov,.mkv" required></div>
+    <div class="col-md-3"><button class="btn btn-primary w-100">Process Video</button></div>
+  </form>
+  <div class="small-muted mt-2">MVP behavior: samples frames (~1/sec, capped) to avoid long CPU processing. For production, add tracking and async jobs.</div>
+</div>
+{% if message %}
+<div class="panel">
+  <div class="panel-title">Video Result</div>
+  <div class="small-muted mb-3">File: {{ message.filename }} | Frames: {{ message.frame_count }} | FPS: {{ '%.2f'|format(message.fps or 0) }} | Processed: {{ message.processed_frames }}</div>
+  <div class="table-responsive">
+    <table class="table table-sm">
+      <thead><tr><th>Frame</th><th>Plate</th><th>Confidence</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for d in message.detections %}
+        <tr><td>{{ d.frame }}</td><td><code>{{ d.plate }}</code></td><td>{{ '%.2f'|format(d.confidence or 0) }}</td><td>{{ d.status }}</td></tr>
+        {% else %}<tr><td colspan="4" class="text-muted">No plates recognized in sampled frames.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

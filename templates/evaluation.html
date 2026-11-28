@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Evaluation - PlateVision{% endblock %}
+{% block page_title %}Model Evaluation{% endblock %}
+{% block page_subtitle %}Real metrics from trained models and test datasets - no fabricated values{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-title">Evaluation Status</div>
+  {% if not metrics.available %}
+  <div class="alert alert-warning">{{ metrics.message }}</div>
+  <div class="small-muted mb-2">Expected metrics after running evaluation scripts:</div>
+  <ul>
+    {% for item in metrics.expected %}<li>{{ item }}</li>{% endfor %}
+  </ul>
+  <div class="muted-box">
+    <strong>Suggested commands:</strong>
+    <pre class="mb-0 mt-2"><code>python evaluation/evaluate.py --plate-model models/trained_weights/plate_best.pt --data dataset/data.yaml
+python evaluation/ocr_metrics.py --test-csv dataset/test_labels.csv</code></pre>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

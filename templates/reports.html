@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Reports - PlateVision{% endblock %}
+{% block page_title %}Reports{% endblock %}
+{% block page_subtitle %}Parking sessions, revenue, and exportable records{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="stat-card"><div class="stat-label">Total Sessions</div><div class="stat-value">{{ sessions|length }}</div></div></div>
+  <div class="col-md-4"><div class="stat-card"><div class="stat-label">Completed Revenue</div><div class="stat-value">₹{{ '%.2f'|format(total_revenue) }}</div></div></div>
+  <div class="col-md-4"><div class="stat-card"><div class="stat-label">Export</div><a class="btn btn-primary mt-2" href="{{ url_for('reports_export_csv') }}"><i class="bi bi-download"></i> Download CSV</a></div></div>
+</div>
+<div class="panel">
+  <div class="panel-title">Parking Report</div>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>ID</th><th>Plate</th><th>Owner</th><th>Type</th><th>Entry</th><th>Exit</th><th>Duration</th><th>Fee</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for s in sessions %}
+        <tr>
+          <td>{{ s.id }}</td><td><code>{{ s.registration_number }}</code></td><td>{{ s.owner_name or '-' }}</td><td>{{ s.vehicle_type or '-' }}</td>
+          <td>{{ s.entry_time }}</td><td>{{ s.exit_time or '-' }}</td><td>{{ s.parking_duration or '-' }}</td><td>{{ '₹%.2f'|format(s.parking_fee) if s.parking_fee else '-' }}</td>
+          <td><span class="status-pill {{ 'status-warn' if s.status=='ACTIVE' else 'status-ok' }}">{{ s.status }}</span></td>
+        </tr>
+        {% else %}<tr><td colspan="9" class="text-muted">No records.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

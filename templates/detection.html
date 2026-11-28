@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Detection - PlateVision{% endblock %}
+{% block page_title %}Number Plate Detection{% endblock %}
+{% block page_subtitle %}Detect vehicles and locate number plates in uploaded images{% endblock %}
+{% block content %}
+<div class="panel">
+  <form method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
+    <div class="col-md-9">
+      <label class="form-label">Vehicle image</label>
+      <input class="form-control" type="file" name="image" accept=".jpg,.jpeg,.png,.bmp" required>
+    </div>
+    <div class="col-md-3"><button class="btn btn-primary w-100" type="submit">Detect</button></div>
+  </form>
+</div>
+{% if result and not result.error %}
+<div class="row g-3">
+  <div class="col-md-6"><div class="panel"><div class="panel-title">Vehicle Detection</div>{% if file_url(result.vehicle_vis_path) %}<img class="img-preview" src="{{ file_url(result.vehicle_vis_path) }}">{% endif %}<div class="small-muted mt-2">Detected vehicles: {{ result.vehicle_count }}</div></div></div>
+  <div class="col-md-6"><div class="panel"><div class="panel-title">Plate Detection</div>{% if file_url(result.plate_vis_path) %}<img class="img-preview" src="{{ file_url(result.plate_vis_path) }}">{% endif %}<div class="small-muted mt-2">Detected plates: {{ result.plates|length }}</div></div></div>
+</div>
+<div class="panel">
+  <div class="panel-title">Cropped Plates</div>
+  <div class="row g-3">
+    {% for p in result.plates %}
+    <div class="col-md-4">
+      <div class="muted-box">
+        {% if file_url(p.crop_path) %}<img class="img-preview mb-2" src="{{ file_url(p.crop_path) }}">{% endif %}
+        <div class="small-muted">Conf: {{ '%.2f'|format(p.detection_confidence) }} | {{ p.detection_label }}</div>
+      </div>
+    </div>
+    {% else %}
+    <div class="col-12"><div class="muted-box">No plate detected. Add trained weights at <code>models/trained_weights/plate_best.pt</code> for better results.</div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

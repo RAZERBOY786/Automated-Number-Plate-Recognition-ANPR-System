@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - PlateVision{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Overview of detection, parking, and system activity{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  {% set cards = [
+    ('Total Registered Vehicles', stats.total_registered_vehicles, 'bi-car-front'),
+    ('Total Vehicles Detected', stats.total_detected, 'bi-camera'),
+    ('Currently Parked', stats.currently_parked, 'bi-p-square'),
+    ('Today Entries', stats.today_entries, 'bi-box-arrow-in-right'),
+    ('Today Exits', stats.today_exits, 'bi-box-arrow-right'),
+    ('Registered Hits', stats.registered_hits, 'bi-shield-check'),
+    ('Unregistered Hits', stats.unregistered_hits, 'bi-shield-exclamation'),
+    ('Total Revenue', '₹%.2f'|format(stats.total_revenue or 0), 'bi-currency-rupee')
+  ] %}
+  {% for label, value, icon in cards %}
+  <div class="col-md-6 col-xl-3">
+    <div class="stat-card d-flex justify-content-between align-items-center">
+      <div>
+        <div class="stat-label">{{ label }}</div>
+        <div class="stat-value">{{ value }}</div>
+      </div>
+      <div class="stat-icon"><i class="bi {{ icon }}"></i></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <div class="panel-title">Recognition Overview</div>
+      <canvas id="statsChart" height="140"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel h-100">
+      <div class="panel-title">System Notes</div>
+      <div class="muted-box mb-3">
+        <strong>Model status:</strong> Detection and OCR run with configured models. If trained plate weights are missing, the app uses a heuristic plate-candidate fallback for MVP testing.
+      </div>
+      <ul class="small-muted mb-0">
+        <li>Use <strong>Upload Vehicle Image</strong> for end-to-end testing.</li>
+        <li>Register vehicles before expecting "REGISTERED VEHICLE" status.</li>
+        <li>Run training/evaluation scripts to generate real metrics.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="panel mt-3">
+  <div class="panel-title">Recent Recognition Activities</div>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Time</th><th>Plate</th><th>Status</th><th>Confidence</th><th>Source</th></tr></thead>
+      <tbody>
+        {% for r in stats.recent %}
+        <tr>
+          <td>{{ r.detection_time }}</td>
+          <td><code>{{ r.registration_number or '-' }}</code></td>
+          <td>
+            {% set s = r.vehicle_status or '' %}
+            <span class="status-pill {{ 'status-ok' if 'REGISTERED' in s else 'status-bad' if 'UNREGISTERED' in s or 'INVALID' in s else 'status-warn' }}">{{ s }}</span>
+          </td>
+          <td>{{ '%.2f'|format(r.confidence or 0) }}</td>
+          <td>{{ r.source_type or 'image' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-muted">No recognition activity yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const ctx = document.getElementById('statsChart');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Registered', 'Detected', 'Parked', 'Entries Today', 'Exits Today', 'Reg. Hits', 'Unreg. Hits'],
+      datasets: [{
+        label: 'Count',
+        data: [{{ stats.total_registered_vehicles }}, {{ stats.total_detected }}, {{ stats.currently_parked }}, {{ stats.today_entries }}, {{ stats.today_exits }}, {{ stats.registered_hits }}, {{ stats.unregistered_hits }}],
+        backgroundColor: 'rgba(77,163,255,0.55)',
+        borderColor: 'rgba(26,115,201,1)',
+        borderWidth: 1,
+        borderRadius: 8
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+</script>
+{% endblock %}

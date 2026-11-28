@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.venv/
+venv/
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# App runtime
+instance/
+uploads/
+outputs/
+*.db
+*.sqlite3
+
+# Models / datasets / large artifacts
+models/trained_weights/*.pt
+models/trained_weights/*.onnx
+dataset/images/
+dataset/labels/
+dataset/train/
+dataset/val/
+dataset/test/
+runs/
+
+# OS
+.DS_Store
+Thumbs.db

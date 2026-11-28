@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Verification - PlateVision{% endblock %}
+{% block page_title %}Vehicle Verification{% endblock %}
+{% block page_subtitle %}Check recognized plates against registered vehicles{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="panel">
+      <div class="panel-title">Verify by Image</div>
+      <form method="post" enctype="multipart/form-data">
+        <input class="form-control mb-2" type="file" name="image" accept=".jpg,.jpeg,.png,.bmp" required>
+        <button class="btn btn-primary w-100">Verify Image</button>
+      </form>
+      <hr>
+      <div class="panel-title">Manual Lookup</div>
+      <form method="get">
+        <input class="form-control mb-2" name="q" placeholder="Enter registration number" value="{{ manual_query }}">
+        <button class="btn btn-outline-primary w-100">Lookup</button>
+      </form>
+      {% if manual_query %}
+        {% if manual_vehicle %}
+        <div class="alert alert-success mt-3 mb-0"><strong>REGISTERED VEHICLE</strong><br>{{ manual_vehicle.registration_number }} - {{ manual_vehicle.owner_name or 'Owner N/A' }} ({{ manual_vehicle.vehicle_type or 'Type N/A' }})</div>
+        {% else %}
+        <div class="alert alert-warning mt-3 mb-0"><strong>UNREGISTERED VEHICLE</strong><br>No record found for <code>{{ manual_query }}</code>.</div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="panel">
+      <div class="panel-title">Verification Result</div>
+      {% if result and not result.error %}
+        {% for p in result.plates %}
+        <div class="panel border">
+          <div class="d-flex justify-content-between"><strong><code>{{ p.plate_text or 'N/A' }}</code></strong><span class="status-pill {{ 'status-ok' if 'REGISTERED' in p.status else 'status-bad' if 'UNREGISTERED' in p.status or 'INVALID' in p.status else 'status-warn' }}">{{ p.status }}</span></div>
+          <div class="small-muted mt-2">OCR confidence: {{ '%.2f'|format(p.ocr_confidence or 0) }} | {{ p.validation.message }}</div>
+          {% if p.vehicle %}
+          <div class="mt-2 small-muted">
+            <div><strong>Owner:</strong> {{ p.vehicle.owner_name or '-' }}</div>
+            <div><strong>Type:</strong> {{ p.vehicle.vehicle_type or '-' }} | <strong>Model:</strong> {{ p.vehicle.vehicle_model or '-' }} | <strong>Color:</strong> {{ p.vehicle.vehicle_color or '-' }}</div>
+          </div>
+          {% endif %}
+        </div>
+        {% else %}
+        <div class="muted-box">No plate detected.</div>
+        {% endfor %}
+      {% else %}
+        <div class="muted-box">Upload an image or use manual lookup to verify a vehicle.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

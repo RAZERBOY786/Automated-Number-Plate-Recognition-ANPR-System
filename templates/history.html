@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}History - PlateVision{% endblock %}
+{% block page_title %}Recognition History{% endblock %}
+{% block page_subtitle %}Past plate recognition and verification records{% endblock %}
+{% block content %}
+<div class="panel">
+  <form class="row g-2 mb-3" method="get">
+    <div class="col-md-5"><input class="form-control" name="q" placeholder="Search registration number" value="{{ q }}"></div>
+    <div class="col-md-4">
+      <select class="form-select" name="status">
+        <option value="">All statuses</option>
+        {% for s in ['REGISTERED VEHICLE','UNREGISTERED VEHICLE','LOW OCR CONFIDENCE','INVALID NUMBER FORMAT','PLATE NOT DETECTED'] %}
+        <option value="{{ s }}" {% if status==s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3"><button class="btn btn-outline-primary w-100">Filter</button></div>
+  </form>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Time</th><th>Plate</th><th>Status</th><th>Confidence</th><th>Source</th><th>Notes</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.detection_time }}</td>
+          <td><code>{{ r.registration_number or '-' }}</code></td>
+          <td><span class="status-pill {{ 'status-ok' if 'REGISTERED' in (r.vehicle_status or '') else 'status-bad' if 'UNREGISTERED' in (r.vehicle_status or '') or 'INVALID' in (r.vehicle_status or '') else 'status-warn' }}">{{ r.vehicle_status }}</span></td>
+          <td>{{ '%.2f'|format(r.confidence or 0) }}</td>
+          <td>{{ r.source_type or 'image' }}</td>
+          <td class="small-muted">{{ r.notes or '' }}</td>
+        </tr>
+        {% else %}<tr><td colspan="6" class="text-muted">No history found.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

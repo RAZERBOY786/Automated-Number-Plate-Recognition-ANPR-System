@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Upload - PlateVision{% endblock %}
+{% block page_title %}Upload Vehicle Image{% endblock %}
+{% block page_subtitle %}Upload an image, detect plates, run OCR, and store recognition history{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="panel">
+      <div class="panel-title">Upload Image</div>
+      <form method="post" enctype="multipart/form-data">
+        <div class="mb-3">
+          <label class="form-label">Vehicle image (JPG, JPEG, PNG, BMP)</label>
+          <input class="form-control" type="file" name="image" accept=".jpg,.jpeg,.png,.bmp" required>
+        </div>
+        <button class="btn btn-primary w-100" type="submit"><i class="bi bi-cpu"></i> Process Image</button>
+      </form>
+      {% if info %}
+      <hr>
+      <div class="small-muted">
+        <div><strong>Dimensions:</strong> {{ info.width }} x {{ info.height }}</div>
+        <div><strong>Channels:</strong> {{ info.channels }}</div>
+      </div>
+      {% endif %}
+      {% if upload_name %}
+      <hr>
+      <div class="small-muted mb-2">Uploaded image</div>
+      <img class="img-preview" src="{{ url_for('uploaded_file', filename=upload_name) }}" alt="upload">
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="panel">
+      <div class="panel-title">Processing Result</div>
+      {% if result and not result.error %}
+        <div class="small-muted mb-3">Processed in {{ '%.3f'|format(result.processing_time) }}s | Vehicles: {{ result.vehicle_count }} | Plates: {{ result.plates|length }}</div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <div class="small-muted mb-1">Vehicle detection</div>
+            {% if file_url(result.vehicle_vis_path) %}<img class="img-preview" src="{{ file_url(result.vehicle_vis_path) }}">{% endif %}
+          </div>
+          <div class="col-md-6">
+            <div class="small-muted mb-1">Plate detection</div>
+            {% if file_url(result.plate_vis_path) %}<img class="img-preview" src="{{ file_url(result.plate_vis_path) }}">{% endif %}
+          </div>
+        </div>
+        {% for p in result.plates %}
+        <div class="panel border">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <strong>Plate {{ p.index }}: <code>{{ p.plate_text or 'N/A' }}</code></strong>
+            <span class="status-pill {{ 'status-ok' if 'REGISTERED' in p.status else 'status-bad' if 'UNREGISTERED' in p.status or 'INVALID' in p.status else 'status-warn' }}">{{ p.status }}</span>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-4"><div class="small-muted mb-1">Cropped plate</div>{% if file_url(p.crop_path) %}<img class="img-preview" src="{{ file_url(p.crop_path) }}">{% endif %}</div>
+            <div class="col-md-4"><div class="small-muted mb-1">Enhanced plate</div>{% if file_url(p.enhanced_path) %}<img class="img-preview" src="{{ file_url(p.enhanced_path) }}">{% endif %}</div>
+            <div class="col-md-4 small-muted">
+              <div><strong>Detection conf:</strong> {{ '%.2f'|format(p.detection_confidence) }}</div>
+              <div><strong>OCR conf:</strong> {{ '%.2f'|format(p.ocr_confidence or 0) }}</div>
+              <div><strong>Raw OCR:</strong> {{ p.ocr_text or '-' }}</div>
+              <div><strong>Validation:</strong> {{ p.validation.message }}</div>
+              {% if p.vehicle %}<div><strong>Owner:</strong> {{ p.vehicle.owner_name or '-' }}</div>{% endif %}
+              {% if p.ocr_error %}<div class="text-danger"><strong>OCR error:</strong> {{ p.ocr_error }}</div>{% endif %}
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div class="muted-box">No plate detected. Try a clearer image, or add a trained plate model at <code>models/trained_weights/plate_best.pt</code>.</div>
+        {% endfor %}
+      {% elif result and result.error %}
+        <div class="alert alert-danger">{{ result.error }}</div>
+      {% else %}
+        <div class="muted-box">Upload a vehicle image to see detection, enhancement, OCR, validation, and verification results.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
