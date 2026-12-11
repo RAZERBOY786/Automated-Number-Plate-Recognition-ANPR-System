@@ -1,0 +1,120 @@
+Title
+Automated Number Plate Recognition (ANPR) System Using YOLO, OpenCV, and EasyOCR
+
+Abstract
+Automated Number Plate Recognition (ANPR) is an essential intelligent transportation technology used for traffic surveillance, parking management, toll collection, access control, and law enforcement support. Manual vehicle identification is slow, error-prone, and difficult to scale in busy environments. This project presents an end-to-end web-based ANPR system that automatically detects and recognizes vehicle registration numbers from uploaded images. The proposed solution uses a YOLO deep learning model for license plate localization, OpenCV-based preprocessing for enhancing the cropped plate region, and EasyOCR for extracting alphanumeric characters. Recognized text is normalized and validated against Indian vehicle registration formats to classify outcomes as successful, review, or failed.
+
+The system is implemented as a full-stack application with a FastAPI backend and a React with Vite frontend. The backend exposes REST APIs for image recognition, history retrieval, record deletion, and analytics generation, while SQLite stores recognition results, confidence scores, bounding boxes, timestamps, and image paths. The frontend provides an interface for image upload, progress tracking, result visualization, and performance analytics. A YOLO-format dataset with training, validation, and testing splits was used for model preparation and prototype evaluation. Experimental testing confirms the integrated pipeline detects plates, extracts readable registration numbers, stores records, and presents useful insights through a modular web platform.
+
+Keywords
+Automated Number Plate Recognition, ANPR, YOLO, OpenCV, EasyOCR, FastAPI, React, Vite, SQLite, Deep Learning, Optical Character Recognition, Vehicle Identification, Indian Number Plate, Intelligent Transportation System, Image Processing
+
+1. Introduction
+The increasing number of vehicles on roads has created a strong demand for automated systems that can identify vehicles quickly and accurately. Vehicle number plates serve as the primary legal identity of vehicles, and they are used in traffic monitoring, parking systems, toll booths, restricted-area access, and security investigations. Traditional manual methods of noting registration numbers are inefficient, time-consuming, and vulnerable to human mistakes, especially in high-volume environments.
+
+Automated Number Plate Recognition (ANPR) solves this problem by combining computer vision, machine learning, and optical character recognition to detect and read license plates from images or video frames. A practical ANPR system must handle real-world challenges such as uneven lighting, shadows, motion blur, camera angle variations, occlusions, background clutter, low image resolution, and different plate styles. Therefore, the system must include robust plate detection, proper image preprocessing, accurate character recognition, and result validation.
+
+The objective of this project is to design and implement a detailed end-to-end ANPR web application. The proposed system allows a user to upload a vehicle image through a web interface, detects the number plate using YOLO, crops and preprocesses the plate region using OpenCV, extracts text using EasyOCR, and validates the recognized number against Indian registration formats. The backend is built with FastAPI and SQLite for processing and storage, while the frontend is built with React and Vite for user interaction and analytics visualization. The project demonstrates a modular and extensible ANPR solution suitable for academic and practical use.
+
+2. Related Work
+Early ANPR systems were primarily based on handcrafted image processing techniques. Common steps included grayscale conversion, noise filtering, edge detection, binarization, morphological operations, and contour analysis to locate plate regions. After plate localization, character segmentation was performed and characters were recognized using template matching or classical OCR engines such as Tesseract. These approaches were effective in controlled conditions but often produced poor results in unconstrained environments.
+
+As deep learning evolved, object detection models improved the reliability of plate localization. Two-stage detectors such as R-CNN and Faster R-CNN provided strong detection accuracy but required higher computational resources. Single-stage detectors such as SSD and YOLO offered faster inference, making them more suitable for real-time applications. YOLO-based methods are widely used in ANPR research because they perform detection in one pass and provide a good trade-off between speed and accuracy.
+
+For character recognition, traditional OCR systems have been complemented by deep learning methods such as CRNN, attention-based recognizers, and EasyOCR. These models handle varying fonts and noisy images better than rule-based OCR in many cases. Recent ANPR systems also include preprocessing, text normalization, and format validation to reduce false outputs. Full-stack deployments using web APIs and dashboards have made ANPR systems easier to integrate into smart transportation solutions. This project follows the modern hybrid approach by combining YOLO detection, OpenCV preprocessing, EasyOCR recognition, format validation, and a web-based management interface.
+
+3. Preliminaries
+3.1 YOLO (You Only Look Once)
+YOLO is a single-stage object detection algorithm that predicts bounding boxes and class probabilities directly from an input image. It is efficient and suitable for detecting license plates in real time. In this project, YOLO is used to detect the `number_plate` class and return bounding box coordinates with detection confidence.
+
+3.2 OpenCV
+OpenCV is an open-source computer vision library used for image manipulation and preprocessing. In ANPR, preprocessing improves OCR accuracy by enhancing the cropped plate image. Typical operations include resizing, grayscale conversion, noise reduction, thresholding, edge enhancement, and contrast adjustment.
+
+3.3 EasyOCR
+EasyOCR is a deep learning-based OCR library that extracts text from images. It supports multiple languages and provides recognized text with confidence scores. In this project, EasyOCR reads the preprocessed number plate crop and outputs the raw registration text.
+
+3.4 Text Normalization and Validation
+OCR output may contain errors such as extra spaces, lowercase letters, or confused characters. Text normalization cleans the output by removing unwanted symbols and standardizing format. Validation checks the cleaned text against Indian number plate patterns. This project performs format validation only and does not verify records with government databases.
+
+3.5 FastAPI, SQLite, and React
+FastAPI is used to build backend REST APIs for recognition, history, deletion, and analytics. SQLite is used as a lightweight database for storing recognition records. React with Vite is used to build the frontend interface for image upload, result display, and analytics charts.
+
+4. Proposed Work
+The proposed ANPR system is a modular full-stack application with frontend, backend, model, and database components.
+
+4.1 System Architecture
+The system architecture consists of:
+- Frontend Layer: React + Vite web interface for user interaction.
+- Backend Layer: FastAPI server for API handling, inference, validation, and business logic.
+- AI Processing Layer: YOLO for detection, OpenCV for preprocessing, EasyOCR for text extraction.
+- Storage Layer: SQLite database and local file storage for original and processed images.
+
+4.2 Frontend Module
+The frontend provides:
+- Recognition Page: Users can upload a vehicle image, preview it, start recognition, view progress stages, see the detected plate crop, extracted registration number, confidence, processing time, and status.
+- Analytics Page: Displays total recognitions, successful recognition rate, failed/review count, average OCR confidence, daily recognition trends, and confidence distribution.
+- Interface Features: Responsive layout, navigation sidebar, dark/light theme toggle, and error/empty-state handling.
+
+4.3 Backend API Module
+The FastAPI backend exposes the following endpoints:
+- `POST /api/recognize`: Accepts an image and returns plate recognition results.
+- `GET /api/history`: Returns recognition history records.
+- `GET /api/history/{id}`: Returns a single recognition record.
+- `DELETE /api/history/{id}`: Deletes a recognition record.
+- `GET /api/analytics`: Returns aggregated analytics data.
+- `GET /api/model/status`: Returns model availability/status.
+
+4.4 Detection and Recognition Module
+When an image is uploaded, the backend validates the file and passes it to the YOLO model. YOLO detects plate regions and returns bounding box coordinates. The selected plate region is cropped and preprocessed with OpenCV. EasyOCR extracts the text from the processed plate image. The raw text is normalized and validated using Indian number plate rules.
+
+4.5 Database and Analytics Module
+Each recognition result is stored in SQLite with details such as registration number, raw OCR text, detection confidence, OCR confidence, validation status, processing time, bounding box, original image path, plate image path, and timestamp. The analytics module computes totals, success/failure counts, average confidence, and trend data for frontend visualization.
+
+4.6 Workflow
+1. User uploads a vehicle image from the frontend.
+2. Frontend sends the image to the FastAPI backend.
+3. YOLO detects the number plate region.
+4. OpenCV preprocesses the cropped plate.
+5. EasyOCR extracts the registration text.
+6. Validation logic determines the final status.
+7. Result is saved in the SQLite database.
+8. Frontend displays the result and analytics.
+
+5. Experimental Results
+5.1 Dataset Details
+The project used an existing YOLO-format number plate dataset with predefined splits:
+- Train: 21,173 images, 21,173 labels, 22,028 bounding boxes, 28 empty labels.
+- Valid: 2,046 images, 2,046 labels, 2,132 bounding boxes, 3 empty labels.
+- Test: 1,019 images, 1,019 labels, 1,048 bounding boxes, 1 empty label.
+The dataset contains one class: `number_plate`. The original dataset structure was preserved.
+
+5.2 Implementation Environment
+The system was implemented on Windows using Python, FastAPI, Ultralytics YOLO, OpenCV, EasyOCR, and SQLite for the backend, and React, Vite, Tailwind CSS, Axios, and Recharts for the frontend. The backend was run locally using Uvicorn, and the frontend communicated with it through the configured API base URL.
+
+5.3 Prototype Execution
+The dataset was prepared successfully using the provided scripts, and a prototype YOLO model was trained to validate the full pipeline. The trained `best.pt` model was placed in `Backend/models/` and loaded by the backend detection service. The recognition API accepted uploaded images and returned detection and OCR results.
+
+5.4 Observations
+The end-to-end workflow worked as expected: image upload, plate detection, OCR extraction, status assignment, database storage, and frontend result display. The analytics module displayed recognition statistics based on stored records. Recognition performance depends on image quality, plate visibility, lighting, angle, and training quality. The prototype CPU training run was useful for functional verification, but full dataset training with more epochs and GPU support is recommended for higher accuracy and better real-world robustness.
+
+6. Conclusion
+This project successfully designed and implemented an end-to-end Automated Number Plate Recognition system for image-based vehicle identification. By integrating YOLO for plate detection, OpenCV for preprocessing, EasyOCR for text extraction, and rule-based validation for Indian number plate formats, the system delivers a complete pipeline from image upload to structured recognition output. The FastAPI backend and SQLite database provide reliable API handling, record storage, and analytics generation, while the React with Vite frontend offers a clear interface for recognition and monitoring.
+
+Prototype testing confirmed that the major modules work together effectively, including model loading, plate localization, OCR processing, result visualization, history management, and analytics reporting. The modular architecture makes the system easy to maintain and extend. Although the prototype shows strong functional feasibility, accuracy can be affected by poor lighting, blur, occlusion, non-standard plates, and limited training. Future improvements include full-scale GPU training, better OCR post-processing, multi-plate support, real-time camera integration, deployment optimization, and stronger security controls for field use.
+
+References
+[1] J. Redmon, S. Divvala, R. Girshick, and A. Farhadi, "You Only Look Once: Unified, Real-Time Object Detection," in Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 2016, pp. 779-788.
+[2] J. Redmon and A. Farhadi, "YOLO9000: Better, Faster, Stronger," in Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 2017, pp. 7263-7271.
+[3] J. Redmon and A. Farhadi, "YOLOv3: An Incremental Improvement," arXiv preprint arXiv:1804.02767, 2018.
+[4] A. Bochkovskiy, C.-Y. Wang, and H.-Y. M. Liao, "YOLOv4: Optimal Speed and Accuracy of Object Detection," arXiv preprint arXiv:2004.10934, 2020.
+[5] Ultralytics, "Ultralytics YOLO Documentation," 2024. [Online]. Available: https://docs.ultralytics.com/
+[6] R. Smith, "An Overview of the Tesseract OCR Engine," in Proceedings of the Ninth International Conference on Document Analysis and Recognition (ICDAR), 2007, pp. 629-633.
+[7] JaidedAI, "EasyOCR: Ready-to-use OCR with 80+ Supported Languages," GitHub repository, 2024. [Online]. Available: https://github.com/JaidedAI/EasyOCR
+[8] G. Bradski, "The OpenCV Library," Dr. Dobb's Journal of Software Tools, 2000. [Online]. Available: https://opencv.org/
+[9] S. Du, M. Ibrahim, M. Shehata, and W. Badawy, "Automatic License Plate Recognition (ALPR): A State-of-the-Art Review," IEEE Transactions on Circuits and Systems for Video Technology, vol. 23, no. 2, pp. 311-325, 2013.
+[10] C.-N. E. Anagnostopoulos, "License Plate Recognition: A Brief Tutorial," IEEE Intelligent Transportation Systems Magazine, vol. 6, no. 1, pp. 59-67, 2014.
+[11] R. Laroca, E. Severo, L. A. Zanlorensi, L. S. Oliveira, G. R. Goncalves, W. R. Schwartz, and D. Menotti, "A Robust Real-Time Automatic License Plate Recognition Based on the YOLO Detector," in Proceedings of the International Joint Conference on Neural Networks (IJCNN), 2018, pp. 1-10.
+[12] S. M. Silva and C. R. Jung, "License Plate Detection and Recognition in Unconstrained Scenarios," in Proceedings of the European Conference on Computer Vision (ECCV), 2018, pp. 580-596.
+[13] FastAPI, "FastAPI Documentation," 2024. [Online]. Available: https://fastapi.tiangolo.com/
+[14] Meta Open Source, "React Documentation," 2024. [Online]. Available: https://react.dev/
+[15] SQLite Consortium, "SQLite Documentation," 2024. [Online]. Available: https://www.sqlite.org/docs.html

@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Environment
+.env
+
+# Runtime data
+anpr.db
+*.db
+uploads/original/*
+uploads/processed/*
+uploads/videos/*
+!uploads/original/.gitkeep
+!uploads/processed/.gitkeep
+!uploads/videos/.gitkeep
+
+# Trained models / run outputs
+models/*.pt
+runs/*
+!models/.gitkeep
+
+# Tests
+tests/_tmp/
+
+# OS
+Thumbs.db
+.DS_Store
